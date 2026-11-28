@@ -76,7 +76,8 @@
   .open:active { transform: translateY(5px); box-shadow: 0 2px 0 #d85a3c; }
   .open svg { width: 48px; height: 48px; }
   .levels { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 1000px) { .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .level:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (min-width: 1000px) { .levels { grid-template-columns: repeat(5, minmax(0, 1fr)); } .level:last-child:nth-child(odd) { grid-column: auto; } }
   @media (max-width: 480px) { .levels { grid-template-columns: 1fr; } }
   .level {
     background: #fff; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left;
@@ -162,6 +163,9 @@
   .askbtn:active { transform: translateY(4px); }
   .askbtn svg { width: 64px; height: 64px; }
   .askbtn.right { background: var(--good); color: #fff; }
+  .askbtn.hint { animation: hint 1s ease-in-out infinite; }
+  .cell.next { animation: hint 1s ease-in-out infinite; }
+  @keyframes hint { 50% { box-shadow: 0 0 0 8px rgba(255, 122, 89, .45); transform: scale(1.06); } }
   .lcd {
     background: var(--lcd); color: var(--lcd-text); border-radius: 20px; padding: 12px 16px; text-align: center; min-height: 72px;
     font: 800 clamp(26px, 5vw, 42px)/1.25 var(--num); box-shadow: inset 0 0 0 5px #172a20, 0 6px 0 #9aa89c; letter-spacing: .02em;
@@ -236,7 +240,7 @@
       <span>開店囉！</span>
     </button>
     <div class="levels" id="levels"></div>
-    <p class="note">每位客人都要：把東西拖過掃描機放進袋子 → 收錢 → 看要不要找錢。<br>連續幫 3 位客人結帳成功會變難一點；家長也可以直接點難度。</p>
+    <p class="note">每位客人都要：把東西拖過掃描機放進袋子 → 收錢 → 看要不要找錢。<br>連續 5 位客人都沒出錯會變難一點，常出錯會變簡單；家長也可以直接點難度。</p>
   </div>
 </section>
 
@@ -420,13 +424,16 @@ function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.
 function shake(e) { e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); }
 
 /* ===== 難度（每位客人都是：掃描 → 收錢 → 要不要找錢） ===== */
+// pay：exact 付剛好、five 有時給 5 元（找 1 元硬幣就好）、mix 用 5 元或 10 元付；ask：要不要問「要找錢嗎？」
 const LEVELS = [
-  { no: 1, name: "數一數", desc: "每樣 1 元，客人付剛好", color: "#ff6b6b", items: [1, 3], max: 3, over: 0 },
-  { no: 2, name: "5 元以內", desc: "有時候要找錢", color: "#ffa62b", items: [1, 2], max: 5, over: 0.5 },
-  { no: 3, name: "10 元以內", desc: "客人用 5 元、10 元付", color: "#2bb673", items: [2, 3], max: 9, over: 0.65 },
-  { no: 4, name: "買更多", desc: "一次 3～4 樣東西", color: "#3a7bff", items: [3, 4], max: 10, over: 0.6 },
+  { no: 1, name: "數一數", desc: "每樣 1 元，客人付剛好", color: "#ff6b6b", items: [1, 3], min: 1, max: 3, pay: "exact", ask: false },
+  { no: 2, name: "收錢", desc: "5 元以內，客人付剛好", color: "#ffa62b", items: [1, 2], min: 2, max: 5, pay: "exact", ask: false },
+  { no: 3, name: "要找錢嗎", desc: "有時給 5 元，要找一點錢", color: "#2bb673", items: [1, 2], min: 2, max: 4, pay: "five", ask: true },
+  { no: 4, name: "10 元以內", desc: "客人用 5 元、10 元付", color: "#3a7bff", items: [2, 3], min: 3, max: 9, pay: "mix", ask: true },
+  { no: 5, name: "買更多", desc: "一次 3～4 樣東西", color: "#a066e8", items: [3, 4], min: 4, max: 10, pay: "mix", ask: true },
 ];
-store.level = Math.min(4, Math.max(1, store.level | 0 || 1));
+store.level = Math.min(LEVELS.length, Math.max(1, store.level | 0 || 1));
+const LEVEL_UP = 5, LEVEL_DOWN = 2;   // 連續 5 位客人都沒錯就變難；連續 2 位客人有錯就變簡單
 const lv = () => LEVELS[store.level - 1];
 
 function renderHome() {
@@ -444,6 +451,9 @@ function renderHome() {
 
 /* ===== 遊戲 ===== */
 let round = null, streak = 0, misses = 0, custK = -1, speech = "", firstScan = true;
+/* 每換一位客人或回首頁就換一個編號；舊客人排好的動作（例如「下一位客人」）到時候發現編號不同就不做 */
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
 function startGame() {
   audio();
   streak = misses = 0;
@@ -453,6 +463,7 @@ function startGame() {
   newCustomer();
 }
 function goHome() {
+  gen++;
   round = null;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   $("game").hidden = true;
@@ -475,8 +486,8 @@ function frame(cells) {
   });
 }
 const fill = (n, cls, rest = "", total = 10) => Array.from({ length: total }, (_, i) => i < n ? cls : rest);
-const priceFrame = (t, paid, given = 0) =>
-  Array.from({ length: 10 }, (_, i) => i < t ? "price" : i < t + given ? "coin" : i < paid ? "change" : "");
+const priceFrame = (t, paid, given = 0, hint = false) =>
+  Array.from({ length: 10 }, (_, i) => i < t ? "price" : i < t + given ? "coin" : i < paid ? (hint && i === t + given ? "change next" : "change") : "");
 
 /* 把 t 元拆成 n 樣東西的價錢（每樣至少 1 元） */
 function splitN(t, n) {
@@ -495,17 +506,21 @@ function exactCoins(t) {
 }
 
 function newCustomer() {
+  gen++;
   const L = lv();
   let k;
   do { k = rnd(0, CUSTOMERS.length - 1); } while (k === custK && CUSTOMERS.length > 1);
   custK = k;
   const c = CUSTOMERS[k];
   const n = rnd(L.items[0], L.items[1]);
-  const prices = store.level === 1 ? Array(n).fill(1) : splitN(rnd(Math.max(n, 2), L.max), n);
+  const prices = store.level === 1 ? Array(n).fill(1) : splitN(rnd(Math.max(n, L.min), L.max), n);
   const total = prices.reduce((s, p) => s + p, 0);
-  const pay = total < 10 && Math.random() < L.over ? (total < 5 && Math.random() < 0.6 ? [5] : [10]) : exactCoins(total);
+  let pay = exactCoins(total);
+  if (L.pay === "exact" && total === 10) pay = [5, 1, 1, 1, 1, 1];
+  if (L.pay === "five" && total < 5 && Math.random() < 0.5) pay = [5];
+  if (L.pay === "mix" && Math.random() < 0.6 && total < 10) pay = total < 5 ? [5] : [10];
   const goods = shuffle(GOODS.slice()).slice(0, n);
-  round = { items: [], scanned: 0, total, pay, paid: 0, change: pay.reduce((s, v) => s + v, 0) - total, given: 0, phase: "scan", name: c.name };
+  round = { items: [], scanned: 0, total, pay, paid: 0, change: pay.reduce((s, v) => s + v, 0) - total, given: 0, phase: "scan", name: c.name, mistakes: 0, askMiss: 0 };
 
   const face = $("face");
   face.className = "face";
@@ -550,13 +565,15 @@ function dragify(it) {
     it.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
     const s = $("scanner").getBoundingClientRect(), r = it.el.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    if (!it.scanned && cx > s.left + s.width / 2 && cy > s.top - 50 && cy < s.bottom + 50) scan(it);
+    if (!it.scanned && cx > s.left && cy > s.top - 70 && cy < s.bottom + 70) scan(it);
   });
   const end = e => {
     if (!d || e.pointerId !== d.id) return;
     const moved = d.moved;
     d = null;
     it.el.classList.remove("drag");
+    const bg = $("bag").getBoundingClientRect(), r = it.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (!it.scanned && moved && cx > bg.left && cx < bg.right && cy > bg.top - 40 && cy < bg.bottom + 40) scan(it);   // 直接拖進袋子也算掃描
     if (it.scanned) toBag(it);
     else if (!moved) autoScan(it);
     else { it.el.classList.add("back"); it.el.style.transform = ""; }
@@ -570,7 +587,7 @@ function autoScan(it) {
   it.el.classList.add("drag");
   const anim = it.el.animate([{ transform: "translate(0,0)" }, { transform: `translate(${dx}px, ${dy}px) scale(1.08)` }], { duration: 380, easing: "ease-in-out", fill: "forwards" });
   // 用計時器收尾（不依賴 onfinish，有些瀏覽器在背景時不會觸發）
-  setTimeout(() => { if (!it.scanned) scan(it); it.el.classList.remove("drag"); anim.cancel(); toBag(it); }, 400);
+  later(() => { if (!it.scanned) scan(it); it.el.classList.remove("drag"); anim.cancel(); toBag(it); }, 400);
 }
 function scan(it) {
   it.scanned = true;
@@ -590,7 +607,7 @@ function toBag(it) {
   if (round.items.every(x => x.scanned) && round.phase === "scan") {
     round.phase = "total";
     firstScan = false;
-    setTimeout(showTotal, 500);
+    later(showTotal, 500);
   }
 }
 
@@ -602,7 +619,7 @@ function showTotal() {
   lcd(`總共 ${t} 元`);
   frame(fill(t, "price"));
   talk(`總共 ${t} 元！`, `總共${NUMW[t]}元`);
-  setTimeout(customerPays, 1500);
+  later(customerPays, 1500);
 }
 function customerPays() {
   if (!round) return;
@@ -619,7 +636,14 @@ function customerPays() {
     b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
     lcd(`總共 ${round.total} 元，收到 ${round.paid} 元`);
     frame(fill(round.paid, "coin"));
-    if (round.paid === p) { round.phase = "ask"; setTimeout(() => { sDrawer(); askChange(); }, 600); }
+    if (round.paid === p) {
+      round.phase = "ask";
+      later(() => {
+        sDrawer();
+        if (lv().ask) askChange();
+        else { round.phase = "done"; lcd(`收到 ${p} 元，剛剛好`); talk("剛剛好！", `收到${NUMW[p]}元，剛剛好`); later(finishRound, 1400); }
+      }, 600);
+    }
   });
   const task = $("task");
   task.innerHTML = "";
@@ -649,18 +673,18 @@ function answer(needChange, btn, e) {
   if (needChange === c > 0) {
     btn.classList.add("right");
     burst(e.clientX, e.clientY, 18);
-    if (c === 0) { round.phase = "done"; say("對！剛剛好，不用找錢"); setTimeout(finishRound, 1200); }
-    else { round.phase = "change"; sGood(); setTimeout(giveChange, 900); }
+    if (c === 0) { round.phase = "done"; say("對！剛剛好，不用找錢"); later(finishRound, 1200); }
+    else { round.phase = "change"; sGood(); later(giveChange, 900); }
   } else {
     wrong(btn, c === 0 ? "收到的錢和總共一樣多，剛剛好喔" : "客人給太多了，要找錢喔，看看虛線的圓圈");
+    if (++round.askMiss >= 2) document.querySelectorAll(".askbtn")[c > 0 ? 0 : 1].classList.add("hint");
   }
 }
 function wrong(target, msg) {
   sBad();
   shake(target);
   say(msg);
-  streak = 0;
-  misses++;
+  if (round) round.mistakes++;
 }
 
 /* ----- 找錢：點收銀機的硬幣，找給客人，把虛線的圓圈填滿 ----- */
@@ -669,6 +693,7 @@ function giveChange() {
   const t = round.total, p = round.paid, c = round.change;
   talk("要找多少錢？", `把錢找給客人，把虛線的圓圈填滿`);
   lcd(`找 0 元`);
+  frame(priceFrame(t, p, 0, true));
   const coins = c >= 5 ? [5, ...Array(c - 5 + 2).fill(1)] : Array(c + 2).fill(1);
   round.given = 0;
   const handBox = purse("找給客人的錢", ICON_WALLET, [], () => {});
@@ -683,11 +708,11 @@ function giveChange() {
       say(`${NUMW[round.given]}元`);
     }
     b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
-    frame(priceFrame(t, p, round.given));
+    frame(priceFrame(t, p, round.given, true));
     lcd(`找 ${round.given} 元`);
     if (round.given === c) {
       round.phase = "done";
-      setTimeout(() => { say(`對了！找${NUMW[c]}元`); setTimeout(finishRound, 1300); }, 300);
+      later(() => { say(`對了！找${NUMW[c]}元`); later(finishRound, 1300); }, 300);
     }
   });
   const regRow = regBox.querySelector(".coins");
@@ -707,28 +732,32 @@ function finishRound() {
   const r = $("face").getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2, 26);
   talk("謝謝！", "謝謝你！");
-  misses = 0;
-  let levelUp = false;
-  if (++streak >= 3) {
-    streak = 0;
-    if (store.level < LEVELS.length) { store.level++; levelUp = true; }
-  }
+  let levelUp = false, levelDown = false;
+  if (round.mistakes === 0) { streak++; misses = 0; }
+  else { streak = 0; misses++; }
+  if (streak >= LEVEL_UP && store.level < LEVELS.length) { store.level++; levelUp = true; streak = 0; }
+  else if (misses >= LEVEL_DOWN && store.level > 1) { store.level--; levelDown = true; misses = 0; }
   save();
-  setTimeout(() => {
+  later(() => {
     if (!round) return;
     $("face").classList.add("leave");
     $("bag").querySelectorAll(".item").forEach(e => e.classList.add("gone"));
   }, 1100);
-  if (levelUp) setTimeout(() => cheer(`變難一點了！`, `好厲害！換難度${NUMW[store.level]}，${lv().name}`), 1500);
-  setTimeout(() => { if (round) newCustomer(); }, levelUp ? 4300 : 2300);
+  if (levelUp) later(() => cheer(`變難一點了！`, `好厲害！換難度${NUMW[store.level]}，${lv().name}`), 1500);
+  if (levelDown) later(() => { toastDown(); }, 1500);
+  later(() => { if (round) newCustomer(); }, levelUp ? 4300 : 2300);
+}
+function toastDown() {      // 變簡單一點：輕輕提醒，不要讓小朋友覺得失敗
+  $("badge").textContent = `難度 ${store.level}・${lv().name}`;
+  say("我們先玩簡單一點的");
 }
 function cheer(text, voice) {
   $("cheerText").textContent = text;
   $("cheer").hidden = false;
   sLevel();
   say(voice);
-  for (let i = 0; i < 6; i++) setTimeout(() => burst(rnd(60, innerWidth - 60), rnd(80, innerHeight / 2), 24), i * 180);
-  setTimeout(() => { $("cheer").hidden = true; }, 2600);
+  for (let i = 0; i < 6; i++) later(() => burst(rnd(60, innerWidth - 60), rnd(80, innerHeight / 2), 24), i * 180);
+  later(() => { $("cheer").hidden = true; }, 2600);
 }
 $("cheer").addEventListener("click", () => { $("cheer").hidden = true; });
 
