@@ -103,13 +103,24 @@
   .stars svg { width: 30px; height: 30px; }
   .stars.bump { animation: bump .45s; }
 
-  .shop { display: grid; gap: 12px; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "cust" "counter" "reg"; }
+  .shop { display: grid; gap: 0 12px; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "scene" "counter" "reg"; }
   @media (orientation: landscape) and (min-width: 800px) {
-    .shop { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "cust reg" "counter reg"; }
+    .shop { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "scene reg" "counter reg" ". reg"; }
   }
-  .cust { grid-area: cust; display: flex; align-items: center; gap: 14px; min-height: 92px; }
-  .cust .face { width: 88px; height: 88px; flex: none; }
-  .cust .face.come { animation: come .5s ease-out; }
+  /* 收銀台前：後面是貨架，客人站在收銀台後面 */
+  .scene { grid-area: scene; position: relative; overflow: hidden; border-radius: 26px 26px 0 0; min-height: 150px;
+           background: linear-gradient(#fdf6ea, #f7e6cc); display: flex; align-items: flex-end; justify-content: center; padding: 10px 12px 0; }
+  .shelf { position: absolute; inset: 12px 12px auto; height: 96px; border-radius: 12px; opacity: .55;
+    background:
+      linear-gradient(#c98f52, #c98f52) 0 44px / 100% 6px no-repeat,
+      linear-gradient(#c98f52, #c98f52) 0 90px / 100% 6px no-repeat,
+      repeating-linear-gradient(90deg, #ff9f9f 0 22px, transparent 22px 30px, #9fd3ff 30px 48px, transparent 48px 56px, #ffd98a 56px 80px, transparent 80px 88px, #b9e6a3 88px 104px, transparent 104px 114px) 0 10px / 100% 34px no-repeat,
+      repeating-linear-gradient(90deg, #d7b8ff 0 18px, transparent 18px 26px, #ffc0a8 26px 50px, transparent 50px 58px, #a8e0e8 58px 74px, transparent 74px 84px, #ffe08a 84px 104px, transparent 104px 112px) 0 56px / 100% 34px no-repeat; }
+  .cust { position: relative; display: flex; align-items: flex-end; gap: 12px; }
+  .cust .face { width: 112px; height: 112px; flex: none; margin-bottom: -6px; }
+  .cust .face.come { animation: come .6s ease-out; }
+  .cust .face.leave { animation: leave .6s ease-in forwards; }
+  .cust .bubble { margin-bottom: 40px; }
   .bubble {
     position: relative; background: #fff; border-radius: 22px; padding: 12px 18px; font-size: clamp(18px, 3vw, 26px); font-weight: 800;
     box-shadow: 0 5px 0 var(--soft); text-wrap: balance;
@@ -117,8 +128,8 @@
   .bubble::before { content: ""; position: absolute; left: -12px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-right-color: #fff; border-left: 0; }
 
   .counter {
-    grid-area: counter; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-self: start;
-    background: linear-gradient(var(--wood), var(--wood-dark)); border-radius: 26px; padding: 12px; box-shadow: 0 8px 0 #a8743e, 0 14px 30px var(--shadow);
+    grid-area: counter; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-self: start; position: relative; z-index: 2;
+    background: linear-gradient(var(--wood), var(--wood-dark)); border-radius: 18px 18px 26px 26px; padding: 12px; box-shadow: 0 8px 0 #a8743e, 0 14px 30px var(--shadow);
   }
   .zone { position: relative; display: flex; flex-wrap: wrap; gap: 10px; align-content: center; justify-content: center; border-radius: 18px; padding: 12px 8px 8px; min-height: 160px; }
   .todo { background: rgba(255, 255, 255, .55); }
@@ -140,7 +151,17 @@
   .tag i { display: block; line-height: 0; padding: 2px 0 1px; }
   .tag i::after { content: attr(data-dots); font-style: normal; font-size: 7px; letter-spacing: 1px; color: var(--accent); line-height: 1; }
 
-  .reg { grid-area: reg; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .reg { grid-area: reg; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding-top: 14px; }
+  .item.gone { transition: opacity .5s, transform .5s; opacity: 0; transform: translateX(-30px) scale(.6); }
+  .ask { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .askbtn {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; width: clamp(130px, 22vw, 170px); padding: 14px 10px 12px;
+    border-radius: 26px; background: #fff; font-size: 24px; font-weight: 800; box-shadow: 0 7px 0 var(--soft), 0 10px 22px var(--shadow);
+    transition: transform .1s;
+  }
+  .askbtn:active { transform: translateY(4px); }
+  .askbtn svg { width: 64px; height: 64px; }
+  .askbtn.right { background: var(--good); color: #fff; }
   .lcd {
     background: var(--lcd); color: var(--lcd-text); border-radius: 20px; padding: 12px 16px; text-align: center; min-height: 72px;
     font: 800 clamp(26px, 5vw, 42px)/1.25 var(--num); box-shadow: inset 0 0 0 5px #172a20, 0 6px 0 #9aa89c; letter-spacing: .02em;
@@ -185,7 +206,8 @@
   @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
   @keyframes laser { 50% { opacity: .35; } }
   @keyframes flash { 0% { background: #6a3a3a; } 100% { background: #3a3f4a; } }
-  @keyframes come { from { transform: translateX(-60px); opacity: 0; } }
+  @keyframes come { from { transform: translateX(160px); opacity: 0; } }
+  @keyframes leave { to { transform: translateX(-200px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   @media (max-width: 480px) {
     .btn { width: 48px; height: 48px; } .badge { font-size: 16px; padding: 8px 12px; } .cust .face { width: 66px; height: 66px; }
@@ -206,7 +228,7 @@
     </div>
     <header class="home-head">
       <h1><span>小</span><span>小</span><span>超</span><span>市</span></h1>
-      <p>當收銀員，幫客人結帳</p>
+      <p>當收銀員：掃描、收錢、看要不要找錢</p>
       <div class="total" aria-label="星星總數"><svg viewBox="0 0 100 100"><use href="#starShape"/></svg><span id="homeStars">0</span></div>
     </header>
     <button class="open" id="bOpen">
@@ -214,7 +236,7 @@
       <span>開店囉！</span>
     </button>
     <div class="levels" id="levels"></div>
-    <p class="note">會從目前的關卡開始，答對 3 次會變難一點，玩得很熟就自動升到下一關。<br>家長也可以直接點關卡選擇。</p>
+    <p class="note">每位客人都要：把東西拖過掃描機放進袋子 → 收錢 → 看要不要找錢。<br>連續幫 3 位客人結帳成功會變難一點；家長也可以直接點難度。</p>
   </div>
 </section>
 
@@ -232,7 +254,10 @@
     </button>
   </div>
   <div class="shop">
-    <div class="cust"><div class="face" id="face"></div><div class="bubble" id="bubble"></div></div>
+    <div class="scene">
+      <div class="shelf" aria-hidden="true"></div>
+      <div class="cust"><div class="face" id="face"></div><div class="bubble" id="bubble"></div></div>
+    </div>
     <div class="counter" id="counter">
       <div class="zone todo" id="todo"><span class="label">要結帳的東西</span></div>
       <div class="scanner" id="scanner" aria-label="掃描機"></div>
@@ -394,15 +419,15 @@ const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = rn
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function shake(e) { e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); }
 
-/* ===== 關卡 ===== */
+/* ===== 難度（每位客人都是：掃描 → 收錢 → 要不要找錢） ===== */
 const LEVELS = [
-  { no: 1, name: "掃一掃", desc: "掃描、數幾樣", color: "#ff6b6b", d: [2, 6] },
-  { no: 2, name: "收錢", desc: "客人付多少錢", color: "#ffa62b", d: [3, 10] },
-  { no: 3, name: "加起來", desc: "兩樣加起來多少", color: "#2bb673", d: [4, 10] },
-  { no: 4, name: "找錢", desc: "付 10 元要找多少", color: "#3a7bff", d: [3, 9] },
+  { no: 1, name: "數一數", desc: "每樣 1 元，客人付剛好", color: "#ff6b6b", items: [1, 3], max: 3, over: 0 },
+  { no: 2, name: "5 元以內", desc: "有時候要找錢", color: "#ffa62b", items: [1, 2], max: 5, over: 0.5 },
+  { no: 3, name: "10 元以內", desc: "客人用 5 元、10 元付", color: "#2bb673", items: [2, 3], max: 9, over: 0.65 },
+  { no: 4, name: "買更多", desc: "一次 3～4 樣東西", color: "#3a7bff", items: [3, 4], max: 10, over: 0.6 },
 ];
+store.level = Math.min(4, Math.max(1, store.level | 0 || 1));
 const lv = () => LEVELS[store.level - 1];
-const dif = () => { const [a, b] = lv().d; const v = store.d[store.level]; return v == null ? a : Math.min(b, Math.max(a, v)); };
 
 function renderHome() {
   $("homeStars").textContent = store.stars;
@@ -411,14 +436,14 @@ function renderHome() {
   for (const l of LEVELS) {
     const b = el("button", "level" + (l.no === store.level ? " cur" : ""),
       `<span class="no" style="background:${l.color}">${l.no}</span><span><b>${l.name}</b><small>${l.desc}</small></span>`);
-    b.setAttribute("aria-label", `第${l.no}關 ${l.name}`);
+    b.setAttribute("aria-label", `難度${l.no} ${l.name}`);
     b.addEventListener("click", () => { store.level = l.no; save(); sTap(); startGame(); });
     box.appendChild(b);
   }
 }
 
 /* ===== 遊戲 ===== */
-let round = null, streak = 0, misses = 0, custK = rnd(0, CUSTOMERS.length - 1), speech = "", firstScan = true;
+let round = null, streak = 0, misses = 0, custK = -1, speech = "", firstScan = true;
 function startGame() {
   audio();
   streak = misses = 0;
@@ -440,64 +465,76 @@ function talk(text, voice) {
   say(speech);
 }
 function lcd(html) { $("lcd").innerHTML = html; }
-/* 十格框：cells 是 10 個狀態（"", "a", "b", "price", "change", "coin"） */
+/* 十格框：10 格的狀態（"" 空、"price" 東西的價錢、"change" 要找的錢、"coin" 硬幣） */
 function frame(cells) {
   const f = $("frame");
-  if (!cells) { f.hidden = true; return; }
-  f.hidden = false;
   if (f.children.length !== 10) { f.innerHTML = ""; for (let i = 0; i < 10; i++) f.appendChild(el("div", "cell")); }
   cells.forEach((c, i) => {
     const d = f.children[i], cls = "cell" + (c ? " " + c : "");
-    if (d.className !== cls) { d.className = cls; if (c === "coin" || c === "a" || c === "b") { void d.offsetWidth; d.classList.add("pop"); } }
+    if (d.className !== cls) { d.className = cls; if (c === "coin") { void d.offsetWidth; d.classList.add("pop"); } }
   });
 }
 const fill = (n, cls, rest = "", total = 10) => Array.from({ length: total }, (_, i) => i < n ? cls : rest);
+const priceFrame = (t, paid, given = 0) =>
+  Array.from({ length: 10 }, (_, i) => i < t ? "price" : i < t + given ? "coin" : i < paid ? "change" : "");
 
-/* 把總價拆成 1～2 樣商品的價錢 */
-function splitPrices(total, maxItems) {
-  if (total <= 2 || maxItems < 2 || Math.random() < 0.3) return [total];
-  const a = rnd(1, total - 1);
-  return [a, total - a];
+/* 把 t 元拆成 n 樣東西的價錢（每樣至少 1 元） */
+function splitN(t, n) {
+  const cuts = new Set();
+  while (cuts.size < n - 1) cuts.add(rnd(1, t - 1));
+  const c = [0, ...[...cuts].sort((a, b) => a - b), t];
+  return c.slice(1).map((v, i) => v - c[i]);
+}
+/* 剛好的硬幣：先用 5 元，再用 1 元 */
+function exactCoins(t) {
+  if (t === 10 && Math.random() < 0.5) return [10];
+  const r = [];
+  if (t >= 5) { r.push(5); t -= 5; }
+  while (t-- > 0) r.push(1);
+  return r;
 }
 
 function newCustomer() {
-  const l = store.level, d = dif();
-  custK = (custK + 1) % CUSTOMERS.length;
-  const c = CUSTOMERS[custK];
+  const L = lv();
+  let k;
+  do { k = rnd(0, CUSTOMERS.length - 1); } while (k === custK && CUSTOMERS.length > 1);
+  custK = k;
+  const c = CUSTOMERS[k];
+  const n = rnd(L.items[0], L.items[1]);
+  const prices = store.level === 1 ? Array(n).fill(1) : splitN(rnd(Math.max(n, 2), L.max), n);
+  const total = prices.reduce((s, p) => s + p, 0);
+  const pay = total < 10 && Math.random() < L.over ? (total < 5 && Math.random() < 0.6 ? [5] : [10]) : exactCoins(total);
+  const goods = shuffle(GOODS.slice()).slice(0, n);
+  round = { items: [], scanned: 0, total, pay, paid: 0, change: pay.reduce((s, v) => s + v, 0) - total, given: 0, phase: "scan", name: c.name };
+
   const face = $("face");
+  face.className = "face";
   face.innerHTML = `<svg viewBox="0 0 100 100" aria-label="${c.name}">${c.svg}</svg>`;
-  face.classList.remove("come"); void face.offsetWidth; face.classList.add("come");
-  $("badge").textContent = `第 ${l} 關・${lv().name}`;
-  let prices;
-  if (l === 1) prices = Array(rnd(Math.max(1, d - 2), d)).fill(1);
-  else if (l === 2) prices = splitPrices(rnd(Math.max(1, d - 4), d), 2);
-  else if (l === 3) { const a = rnd(1, d - 1), b = rnd(1, Math.max(1, d - a)); prices = [a, b]; }
-  else { const change = rnd(1, d); prices = splitPrices(10 - change, 2); }
-  const goods = shuffle(GOODS.slice()).slice(0, prices.length);
-  round = { level: l, items: [], scanned: 0, total: prices.reduce((s, p) => s + p, 0), phase: "scan", paid: 0, given: 0 };
+  void face.offsetWidth;
+  face.classList.add("come");
+  $("badge").textContent = `難度 ${store.level}・${L.name}`;
   const todo = $("todo"), bag = $("bag");
   todo.querySelectorAll(".item").forEach(e => e.remove());
   bag.querySelectorAll(".item").forEach(e => e.remove());
   $("task").innerHTML = "";
   prices.forEach((p, i) => {
     const it = { good: goods[i], price: p, scanned: false };
-    it.el = el("button", "item", goodSvg(goods[i]) + (l === 1 ? "" : `<span class="tag">${p}<i data-dots="${"●".repeat(p)}"></i></span>`));
+    it.el = el("button", "item", goodSvg(goods[i]) + `<span class="tag">${p}<i data-dots="${"●".repeat(p)}"></i></span>`);
     it.el.setAttribute("aria-label", `${goods[i].name} ${p} 元`);
     dragify(it);
     todo.appendChild(it.el);
     round.items.push(it);
   });
   frame(fill(0, ""));
-  lcd(l === 1 ? "掃描：0 樣" : "0 元");
-  const hint = firstScan ? "，把東西拖過掃描機，或點一下" : "";
-  talk(`${c.name}來買東西！`, `${c.name}來買東西囉${hint}`);
+  lcd("0 元");
+  talk(`${c.name}來買東西！`, `${c.name}來買東西囉，` + (firstScan ? "把東西拖過掃描機，放進袋子" : "請幫我結帳"));
 }
 
-/* ----- 掃描：拖過掃描機，或點一下自動掃 ----- */
+/* ----- 掃描：把東西拖過掃描機，放進右邊的袋子（點一下也會自動掃） ----- */
 function dragify(it) {
   let d = null;
   it.el.addEventListener("pointerdown", e => {
-    if (it.scanned || round.phase !== "scan" || d) return;
+    if (!round || it.scanned || round.phase !== "scan" || d) return;
     e.preventDefault();
     audio();
     try { it.el.setPointerCapture(e.pointerId); } catch (err) { /* 拖曳照樣能用 */ }
@@ -513,7 +550,7 @@ function dragify(it) {
     it.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
     const s = $("scanner").getBoundingClientRect(), r = it.el.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    if (!it.scanned && cx > s.left + s.width / 2 && cy > s.top - 40 && cy < s.bottom + 40) scan(it);
+    if (!it.scanned && cx > s.left + s.width / 2 && cy > s.top - 50 && cy < s.bottom + 50) scan(it);
   });
   const end = e => {
     if (!d || e.pointerId !== d.id) return;
@@ -540,14 +577,10 @@ function scan(it) {
   round.scanned++;
   sBeep();
   const sc = $("scanner"); sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash");
-  const l = round.level, sum = round.items.filter(x => x.scanned).reduce((s, x) => s + x.price, 0);
-  if (l === 1) { lcd(`掃描：${round.scanned} 樣`); frame(fill(round.scanned, "a")); say(NUMW[round.scanned]); }
-  else if (l === 3) {
-    const done = round.items.filter(x => x.scanned).map(x => x.price);
-    lcd(done.map(p => `${p} 元`).join(" + "));
-    frame(done.length === 1 ? fill(done[0], "a") : [...fill(done[0], "a", "", done[0]), ...fill(done[1], "b", "", 10 - done[0])]);
-    say(`${NUMW[it.price]}元`);
-  } else { lcd(`${sum} 元`); say(`${NUMW[it.price]}元`); }
+  const sum = round.items.filter(x => x.scanned).reduce((s, x) => s + x.price, 0);
+  lcd(`${sum} 元`);
+  frame(fill(sum, "price"));
+  say(`${NUMW[it.price]}元`);
 }
 function toBag(it) {
   it.el.style.transform = "";
@@ -555,77 +588,151 @@ function toBag(it) {
   it.el.classList.add("in");
   $("bag").appendChild(it.el);
   if (round.items.every(x => x.scanned) && round.phase === "scan") {
-    round.phase = "next";
+    round.phase = "total";
     firstScan = false;
-    setTimeout(allScanned, 500);
+    setTimeout(showTotal, 500);
   }
 }
 
-/* ----- 全部掃完：依關卡出題 ----- */
-function allScanned() {
+/* ----- 結帳：總共多少 → 客人付錢 → 收錢 ----- */
+function showTotal() {
   if (!round) return;
-  const l = round.level, t = round.total;
+  const t = round.total;
   sDing();
-  if (l === 1) {
-    lcd("買了幾樣？");
-    talk("買了幾樣東西？");
-    choices(round.items.length, LEVELS[0].d[1], v => v === round.items.length,
-      () => { lcd(`${round.items.length} 樣，${round.items.length} 元`); customerPays(round.items.length, `答對了！${NUMW[round.items.length]}樣`); });
-  } else if (l === 2) {
-    lcd(`總共 ${t} 元`);
-    frame(fill(0, ""));
-    talk(`總共 ${t} 元！`, `總共${NUMW[t]}元，請收客人${NUMW[t]}元`);
-    collect();
-  } else if (l === 3) {
-    const [a, b] = round.items.map(x => x.price);
-    lcd(`${a} + ${b} = ?`);
-    talk("總共多少錢？");
-    choices(t, 10, v => v === t, () => { lcd(`${a} + ${b} = ${t} 元`); customerPays(t, `答對了！總共${NUMW[t]}元`); });
-  } else {
-    lcd(`總共 ${t} 元`);
-    talk(`總共 ${t} 元！`, `總共${NUMW[t]}元`);
-    setTimeout(() => giveChange(), 1300);
-  }
+  lcd(`總共 ${t} 元`);
+  frame(fill(t, "price"));
+  talk(`總共 ${t} 元！`, `總共${NUMW[t]}元`);
+  setTimeout(customerPays, 1500);
 }
-function choices(answer, max, ok, onRight) {
+function customerPays() {
+  if (!round) return;
+  round.phase = "collect";
+  const p = round.pay.reduce((s, v) => s + v, 0);
+  talk("給你錢！", `給你${NUMW[p]}元，請把錢收進收銀機`);
+  const regBox = purse("收銀機", ICON_REG, [], () => {});
+  const toRow = regBox.querySelector(".coins");
+  const payBox = purse("客人給的錢（點一下收進收銀機）", ICON_WALLET, round.pay, (b, v) => {
+    if (round.phase !== "collect" || b.parentElement === toRow) return;
+    round.paid += v;
+    sCoin();
+    toRow.appendChild(b);
+    b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
+    lcd(`總共 ${round.total} 元，收到 ${round.paid} 元`);
+    frame(fill(round.paid, "coin"));
+    if (round.paid === p) { round.phase = "ask"; setTimeout(() => { sDrawer(); askChange(); }, 600); }
+  });
   const task = $("task");
   task.innerHTML = "";
-  const set = new Set([answer]);
-  for (const v of shuffle([answer - 1, answer + 1, answer - 2, answer + 2].filter(v => v >= 1 && v <= Math.max(max, 3)))) { if (set.size >= 3) break; set.add(v); }
-  while (set.size < 3) set.add(rnd(1, Math.max(max, 4)));
-  const row = el("div", "choices");
-  for (const v of shuffle([...set])) {
-    const b = el("button", "num");
-    b.textContent = v;
-    b.style.color = NUM_COLORS[(v - 1) % NUM_COLORS.length];
-    b.setAttribute("aria-label", NUMW[v] || String(v));
-    b.addEventListener("click", e => {
-      if (round.phase === "done" || b.classList.contains("nope")) return;
-      if (ok(v)) { b.classList.add("right"); round.phase = "done"; burst(e.clientX, e.clientY, 20); onRight(); }
-      else { b.classList.add("nope"); wrong(b, round.level === 1 ? "再數數看" : "再算算看，可以數數看圓圈"); }
-    });
-    row.appendChild(b);
-  }
+  task.append(payBox, regBox);
+}
+
+/* ----- 要不要找錢？ ----- */
+function askChange() {
+  if (!round) return;
+  const t = round.total, p = round.paid;
+  lcd(`總共 ${t} 元，收到 ${p} 元`);
+  frame(priceFrame(t, p));      // 紅色是東西的價錢，虛線的空格就是多給的錢
+  talk("要找錢嗎？", `客人給你${NUMW[p]}元，要找錢嗎？`);
+  const task = $("task");
+  task.innerHTML = "";
+  const row = el("div", "ask");
+  const yes = el("button", "askbtn", `${coinSvg(1)}<span>要找錢</span>`);
+  const no = el("button", "askbtn", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>剛剛好</span>`);
+  yes.addEventListener("click", e => answer(true, yes, e));
+  no.addEventListener("click", e => answer(false, no, e));
+  row.append(yes, no);
   task.appendChild(row);
+}
+function answer(needChange, btn, e) {
+  if (!round || round.phase !== "ask") return;
+  const c = round.change;
+  if (needChange === c > 0) {
+    btn.classList.add("right");
+    burst(e.clientX, e.clientY, 18);
+    if (c === 0) { round.phase = "done"; say("對！剛剛好，不用找錢"); setTimeout(finishRound, 1200); }
+    else { round.phase = "change"; sGood(); setTimeout(giveChange, 900); }
+  } else {
+    wrong(btn, c === 0 ? "收到的錢和總共一樣多，剛剛好喔" : "客人給太多了，要找錢喔，看看虛線的圓圈");
+  }
 }
 function wrong(target, msg) {
   sBad();
   shake(target);
   say(msg);
   streak = 0;
-  if (++misses >= 2) { misses = 0; store.d[store.level] = Math.max(lv().d[0], dif() - 1); save(); }
-}
-/* 客人自動付剛好的錢（1、3 關）：硬幣一個個掉進收銀機 */
-function customerPays(amount, msg) {
-  say(msg);
-  sDrawer();
-  const coins = amount >= 5 ? [5, ...Array(amount - 5).fill(1)] : Array(amount).fill(1);
-  let filled = 0;
-  coins.forEach((v, i) => setTimeout(() => { sCoin(); filled += v; frame(fill(filled, "coin")); }, 500 + i * 260));
-  setTimeout(finishRound, 900 + coins.length * 260);
+  misses++;
 }
 
-/* ----- 第 2 關：點客人的硬幣，放進收銀機，剛好就完成 ----- */
+/* ----- 找錢：點收銀機的硬幣，找給客人，把虛線的圓圈填滿 ----- */
+function giveChange() {
+  if (!round) return;
+  const t = round.total, p = round.paid, c = round.change;
+  talk("要找多少錢？", `把錢找給客人，把虛線的圓圈填滿`);
+  lcd(`找 0 元`);
+  const coins = c >= 5 ? [5, ...Array(c - 5 + 2).fill(1)] : Array(c + 2).fill(1);
+  round.given = 0;
+  const handBox = purse("找給客人的錢", ICON_WALLET, [], () => {});
+  const handRow = handBox.querySelector(".coins");
+  const regBox = purse("收銀機（點硬幣找給客人）", ICON_REG, coins, (b, v) => {
+    if (round.phase !== "change") return;
+    if (b.parentElement === handRow) {          // 找出去的再點一下：拿回來
+      round.given -= v; sTap(); regRow.appendChild(b);
+    } else {
+      if (round.given + v > c) { wrong(b, "太多了喔"); return; }
+      round.given += v; sCoin(); handRow.appendChild(b);
+      say(`${NUMW[round.given]}元`);
+    }
+    b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
+    frame(priceFrame(t, p, round.given));
+    lcd(`找 ${round.given} 元`);
+    if (round.given === c) {
+      round.phase = "done";
+      setTimeout(() => { say(`對了！找${NUMW[c]}元`); setTimeout(finishRound, 1300); }, 300);
+    }
+  });
+  const regRow = regBox.querySelector(".coins");
+  const task = $("task");
+  task.innerHTML = "";
+  task.append(handBox, regBox);
+}
+
+/* ----- 一位客人完成：拿著袋子開心離開 ----- */
+function finishRound() {
+  if (!round) return;
+  round.phase = "done";
+  store.stars++;
+  $("starN").textContent = store.stars;
+  const s = $("stars"); s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
+  sGood();
+  const r = $("face").getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, 26);
+  talk("謝謝！", "謝謝你！");
+  misses = 0;
+  let levelUp = false;
+  if (++streak >= 3) {
+    streak = 0;
+    if (store.level < LEVELS.length) { store.level++; levelUp = true; }
+  }
+  save();
+  setTimeout(() => {
+    if (!round) return;
+    $("face").classList.add("leave");
+    $("bag").querySelectorAll(".item").forEach(e => e.classList.add("gone"));
+  }, 1100);
+  if (levelUp) setTimeout(() => cheer(`變難一點了！`, `好厲害！換難度${NUMW[store.level]}，${lv().name}`), 1500);
+  setTimeout(() => { if (round) newCustomer(); }, levelUp ? 4300 : 2300);
+}
+function cheer(text, voice) {
+  $("cheerText").textContent = text;
+  $("cheer").hidden = false;
+  sLevel();
+  say(voice);
+  for (let i = 0; i < 6; i++) setTimeout(() => burst(rnd(60, innerWidth - 60), rnd(80, innerHeight / 2), 24), i * 180);
+  setTimeout(() => { $("cheer").hidden = true; }, 2600);
+}
+$("cheer").addEventListener("click", () => { $("cheer").hidden = true; });
+
+/* 錢包、收銀機 */
 function purse(title, icon, coins, onTap) {
   const box = el("div", "purse", `<div class="who">${icon}<span></span></div>`);
   box.querySelector("span").textContent = title;
@@ -643,105 +750,6 @@ function coinBtn(v, onTap) {
 }
 const ICON_WALLET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>`;
 const ICON_REG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="11" width="18" height="9" rx="2"/><rect x="6" y="4" width="12" height="7" rx="1.5"/><path d="M8 15h8"/></svg>`;
-function collect() {
-  const t = round.total;
-  const coins = t === 10 && Math.random() < 0.5 ? [10, 5, 1, 1, 1] : t >= 5 ? [5, ...Array(Math.max(2, t - 5 + 1)).fill(1)] : Array(t + 2).fill(1);
-  round.paid = 0;
-  const regBox = purse("收銀機", ICON_REG, [], () => {});
-  const toRow = regBox.querySelector(".coins");
-  // 點錢包的硬幣 → 放進收銀機；點收銀機裡的硬幣 → 還給客人
-  const walletBox = purse("客人的錢包（點硬幣放進收銀機）", ICON_WALLET, coins, (b, v) => {
-    if (round.phase === "done") return;
-    if (b.parentElement === toRow) {
-      round.paid -= v; sTap(); fromRow.appendChild(b);
-    } else {
-      if (round.paid + v > t) { wrong(b, "太多了喔"); return; }
-      round.paid += v; sCoin(); toRow.appendChild(b);
-      say(`${NUMW[round.paid]}元`);
-    }
-    b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
-    frame(fill(round.paid, "coin"));
-    lcd(`收到 ${round.paid} / ${t} 元`);
-    if (round.paid === t) {
-      round.phase = "done";
-      setTimeout(() => { sDrawer(); say(`收好了！剛好${NUMW[t]}元`); setTimeout(finishRound, 1100); }, 300);
-    }
-  });
-  const fromRow = walletBox.querySelector(".coins");
-  lcd(`收到 0 / ${t} 元`);
-  const task = $("task");
-  task.innerHTML = "";
-  task.append(walletBox, regBox);
-}
-
-/* ----- 第 4 關：客人付 10 元，點收銀機的硬幣找給客人 ----- */
-function giveChange() {
-  if (!round) return;
-  const t = round.total, change = 10 - t;
-  sDrawer();
-  sCoin();
-  lcd(`收 10 元，找 ? 元`);
-  frame(fill(t, "price", "change"));
-  talk("客人給你 10 元，要找多少？", `客人給你十元，要找多少錢？把錢找給客人`);
-  const coins = change >= 5 ? [5, ...Array(change - 5 + 2).fill(1)] : Array(change + 2).fill(1);
-  round.given = 0;
-  const task = $("task");
-  task.innerHTML = "";
-  const handBox = purse("找給客人的錢", ICON_WALLET, [], () => {});
-  const handRow = handBox.querySelector(".coins");
-  const regBox = purse("收銀機（點硬幣找給客人）", ICON_REG, coins, (b, v) => {
-    if (round.phase === "done") return;
-    if (b.parentElement !== regRow) {      // 已經找出去的：點了拿回來
-      round.given -= v; sTap(); regRow.appendChild(b);
-    } else {
-      if (round.given + v > change) { wrong(b, "太多了喔"); return; }
-      round.given += v; sCoin(); handRow.appendChild(b);
-      say(`${NUMW[round.given]}元`);
-    }
-    b.classList.remove("in"); void b.offsetWidth; b.classList.add("in");
-    frame([...fill(t, "price", "", t), ...fill(round.given, "coin", "change", change)]);
-    lcd(`收 10 元，找 ${round.given} 元`);
-    if (round.given === change) {
-      round.phase = "done";
-      setTimeout(() => { say(`對了！找${NUMW[change]}元`); setTimeout(finishRound, 1300); }, 300);
-    }
-  });
-  const regRow = regBox.querySelector(".coins");
-  task.append(handBox, regBox);
-}
-
-/* ----- 一位客人完成 ----- */
-function finishRound() {
-  if (!round) return;
-  round.phase = "done";
-  store.stars++;
-  $("starN").textContent = store.stars;
-  const s = $("stars"); s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
-  sGood();
-  const r = $("face").getBoundingClientRect();
-  burst(r.left + r.width / 2, r.top + r.height / 2, 26);
-  talk("謝謝！", "謝謝你！");
-  misses = 0;
-  let levelUp = false;
-  if (++streak >= 3) {
-    streak = 0;
-    const [, max] = lv().d;
-    if (dif() >= max && store.level < LEVELS.length) { store.level++; levelUp = true; }
-    else store.d[store.level] = Math.min(max, dif() + 1);
-  }
-  save();
-  if (levelUp) setTimeout(() => cheer(`升到第 ${store.level} 關！`, `好厲害！升到第${NUMW[store.level]}關，${lv().name}`), 900);
-  setTimeout(() => { if (round) newCustomer(); }, levelUp ? 3800 : 2100);
-}
-function cheer(text, voice) {
-  $("cheerText").textContent = text;
-  $("cheer").hidden = false;
-  sLevel();
-  say(voice);
-  for (let i = 0; i < 6; i++) setTimeout(() => burst(rnd(60, innerWidth - 60), rnd(80, innerHeight / 2), 24), i * 180);
-  setTimeout(() => { $("cheer").hidden = true; }, 2600);
-}
-$("cheer").addEventListener("click", () => { $("cheer").hidden = true; });
 
 /* ===== 特效 ===== */
 const fx = $("fx"), fctx = fx.getContext("2d");
