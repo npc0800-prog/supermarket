@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="小小超市">
 <meta name="theme-color" content="#fff4e0">
 <title>小小超市</title>
+<script src="/buddy.js"></script>
 <style>
   /* 版面：首頁（開店按鈕 + 四個關卡）；遊戲頁 = 客人、收銀台（待結帳｜掃描機｜袋子）、收銀機（螢幕、十格框、題目）。
      iPad 直放時上下排；橫放時收銀機在右邊。和其他遊戲同一套明亮圖畫紙配色，刻意只做一種配色 */
@@ -90,6 +91,7 @@
   .level small { display: block; font-size: 15px; color: var(--dim); margin-top: 2px; }
   .note { text-align: center; font-size: 14px; color: var(--dim); margin: 0; line-height: 1.7; }
 
+  .buddy-slot { display: flex; justify-content: center; margin-top: 12px; min-height: 52px; }
   /* ---------- 遊戲頁 ---------- */
   #game {
     height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px;
@@ -233,7 +235,7 @@
     <header class="home-head">
       <h1><span>小</span><span>小</span><span>超</span><span>市</span></h1>
       <p>當收銀員：掃描、收錢、看要不要找錢</p>
-      <div class="total" aria-label="星星總數"><svg viewBox="0 0 100 100"><use href="#starShape"/></svg><span id="homeStars">0</span></div>
+      <div class="buddy-slot" data-buddy></div><span id="homeStars" hidden>0</span>
     </header>
     <button class="open" id="bOpen">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18 10 6h28l4 12" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M6 18h36v4a6 6 0 0 1-12 0 6 6 0 0 1-12 0 6 6 0 0 1-12 0z" fill="#ffd93d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M9 28v14h30V28" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><rect x="20" y="32" width="9" height="10" fill="#fff"/></svg>
@@ -459,7 +461,7 @@ function startGame() {
   streak = misses = 0;
   $("home").hidden = true;
   $("game").hidden = false;
-  $("starN").textContent = store.stars;
+  $("starN").textContent = window.Buddy ? Buddy.stars : store.stars;
   newCustomer();
 }
 function goHome() {
@@ -726,7 +728,8 @@ function finishRound() {
   if (!round) return;
   round.phase = "done";
   store.stars++;
-  $("starN").textContent = store.stars;
+  if (window.Buddy) Buddy.add(1);
+  $("starN").textContent = window.Buddy ? Buddy.stars : store.stars;
   const s = $("stars"); s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
   sGood();
   const r = $("face").getBoundingClientRect();
