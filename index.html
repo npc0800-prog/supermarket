@@ -728,7 +728,7 @@ function finishRound() {
   if (!round) return;
   round.phase = "done";
   store.stars++;
-  if (window.Buddy) Buddy.add(1);
+  if (window.Buddy) { Buddy.add(1); Buddy.missionStep(1); }
   $("starN").textContent = window.Buddy ? Buddy.stars : store.stars;
   const s = $("stars"); s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
   sGood();
@@ -834,6 +834,8 @@ document.addEventListener("pointerdown", function once() { if (store.music) setM
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 renderToggles();
 renderHome();
+/* ===== 從小雞城市來的任務 ===== */
+if (window.Buddy && Buddy.mission) Buddy.missionIntro(`幫 ${Buddy.mission.goal} 位客人結帳`, startGame);
 </script>
 </body>
 </html>
